@@ -1,19 +1,15 @@
-export default function SummaryCards({ items, today }) {
-  const open = items.filter((i) => i.status !== "done");
-
-  const cards = [
-    { label: "Due today", list: open.filter((i) => i.due === today) },
-    { label: "Overdue", list: open.filter((i) => i.due < today) },
-    { label: "Blocked", list: open.filter((i) => i.status === "blocked") },
-  ];
-
+export default function SummaryCards({ views, selected, onSelect }) {
   return (
     <div className="cards">
-      {cards.map((card) => (
-        <div className="card" key={card.label}>
-          <strong>{card.list.length}</strong>
-          <span>{card.label}</span>
-        </div>
+      {views.map((v) => (
+        <button
+          key={v.label}
+          className={`card ${v.label === selected ? "active" : ""}`}
+          onClick={() => onSelect(v.label)}
+        >
+          <strong>{v.list.length}</strong>
+          <span>{v.label}</span>
+        </button>
       ))}
     </div>
   );

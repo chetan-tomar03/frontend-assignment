@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import SummaryCards from "./SummaryCards.jsx";
 import WorkList from "./WorkList.jsx";
 import Filters from "./Filters.jsx";
+import ThemeToggle from "./ThemeToggle.jsx";
 
 export default function App() {
   const [data, setData] = useState(null);
@@ -38,7 +39,10 @@ export default function App() {
 
   return (
     <main className="main">
-      <h1>All work</h1>
+      <header className="page-top">
+        <h1>All work</h1>
+        <ThemeToggle />
+      </header>
       <Filters
         clients={team.clients}
         people={team.people}
@@ -48,7 +52,12 @@ export default function App() {
         onOwner={setOwner}
       />
       <SummaryCards views={views} selected={selected} onSelect={setSelected} />
-      <WorkList items={views.find((v) => v.label === selected).list} today={today} people={team.people} />
+      <WorkList
+        items={views.find((v) => v.label === selected).list}
+        today={today}
+        people={team.people}
+      />
+      <ThemeToggle />
     </main>
   );
 }

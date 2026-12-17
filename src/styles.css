@@ -246,4 +246,22 @@ h1 {
   display: block;
   color: var(--ink-soft);
 }
-.main { max-width: 1000px; margin: 0 auto; }
+.main {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.filters select {
+  font: inherit;
+  padding: 8px;
+  color: var(--ink);
+  background: var(--page);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}

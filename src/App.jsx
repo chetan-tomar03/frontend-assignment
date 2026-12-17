@@ -1,20 +1,31 @@
 import { useEffect, useState } from "react";
 import SummaryCards from "./SummaryCards.jsx";
 import WorkList from "./WorkList.jsx";
+import Filters from "./Filters.jsx";
 
 export default function App() {
   const [data, setData] = useState(null);
   const [selected, setSelected] = useState("Due today");
+  const [team, setTeam] = useState(null);
+  const [client, setClient] = useState("");
+  const [owner, setOwner] = useState("");
 
   useEffect(() => {
     fetch("/data/work-items.json")
       .then((res) => res.json())
       .then(setData);
+    fetch("/data/people-and-clients.json")
+      .then((res) => res.json())
+      .then(setTeam);
   }, []);
 
-  if (!data) return <p>Loading...</p>;
+  if (!data || !team) return <p>Loading...</p>;
 
-  const { items, today } = data;
+  const { today } = data;
+  const items = data.items.filter(
+    (i) =>
+      (!client || i.client === client) && (!owner || i.owners.includes(owner)),
+  );
   const open = items.filter((i) => i.status !== "done");
 
   const views = [
@@ -28,6 +39,14 @@ export default function App() {
   return (
     <main className="main">
       <h1>All work</h1>
+      <Filters
+        clients={team.clients}
+        people={team.people}
+        client={client}
+        owner={owner}
+        onClient={setClient}
+        onOwner={setOwner}
+      />
       <SummaryCards views={views} selected={selected} onSelect={setSelected} />
       <WorkList items={views.find((v) => v.label === selected).list} />
     </main>

@@ -14,7 +14,16 @@ export default function App() {
   useEffect(() => {
     fetch("/data/work-items.json")
       .then((res) => res.json())
-      .then(setData);
+      .then((json) => {
+        const mode = new URLSearchParams(window.location.search).get("mode");
+        if (mode === "empty") json.items = [];
+        if (mode === "overloaded") {
+          json.items = [1, 2, 3, 4, 5].flatMap((n) =>
+            json.items.map((i) => ({ ...i, id: `${i.id}-${n}` })),
+          );
+        }
+        setData(json);
+      });
     fetch("/data/people-and-clients.json")
       .then((res) => res.json())
       .then(setTeam);
@@ -56,8 +65,8 @@ export default function App() {
         items={views.find((v) => v.label === selected).list}
         today={today}
         people={team.people}
+        key={selected + client + owner}
       />
-      <ThemeToggle />
     </main>
   );
 }

@@ -265,3 +265,30 @@ h1 {
   border: 1px solid var(--rule);
   border-radius: 6px;
 }
+
+.list li.late {
+  border-left: 3px solid var(--overdue);
+  padding-left: 12px;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.tag {
+  font-weight: 500;
+  font-size: 12px;
+  padding: 2px 8px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+.tag.red {
+  color: var(--overdue);
+  border-color: currentColor;
+}
+.tag.solid {
+  background: var(--ink);
+  color: var(--page);
+  border-color: var(--ink);
+}

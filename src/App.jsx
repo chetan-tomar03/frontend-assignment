@@ -48,7 +48,7 @@ export default function App() {
         onOwner={setOwner}
       />
       <SummaryCards views={views} selected={selected} onSelect={setSelected} />
-      <WorkList items={views.find((v) => v.label === selected).list} />
+      <WorkList items={views.find((v) => v.label === selected).list} today={today} people={team.people} />
     </main>
   );
 }

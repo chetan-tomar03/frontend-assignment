@@ -161,3 +161,16 @@ h1 {
   text-align: right;
 }
 .due.is-overdue { color: var(--overdue); }
+
+.cards { 
+  display: grid; 
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); 
+  gap: 12px; 
+}
+.card { 
+  border: 1px solid var(--rule); 
+  border-radius: 8px; padding: 16px; 
+}
+.card strong { 
+  display: block; font-size: 32px; 
+}

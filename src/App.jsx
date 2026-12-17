@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import SummaryCards from "./SummaryCards.jsx";
 
 export default function App() {
   const [data, setData] = useState(null);
@@ -11,5 +12,10 @@ export default function App() {
 
   if (!data) return <p>Loading...</p>;
 
-  return <h1>All work: {data.items.length} items</h1>;
+  return (
+    <main className="main">
+      <h1>All work</h1>
+      <SummaryCards items={data.items} today={data.today} />
+    </main>
+  );
 }

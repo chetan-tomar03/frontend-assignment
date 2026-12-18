@@ -1,11 +1,13 @@
+const TONE = { Overdue: "danger", Blocked: "warn" };
+
 export default function SummaryCards({ views, selected, onSelect }) {
-  const tone = { Overdue: "danger", Blocked: "warn" };
   return (
     <div className="cards">
       {views.map((v) => (
         <button
           key={v.label}
-          className={`card ${v.label === selected ? "active" : ""} ${tone[v.label] ?? ""}`}
+          aria-pressed={v.label === selected}
+          className={`card ${v.label === selected ? "active" : ""} ${TONE[v.label] ?? ""}`}
           onClick={() => onSelect(v.label)}
         >
           <strong>{v.list.length}</strong>

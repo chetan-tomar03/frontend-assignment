@@ -1,11 +1,7 @@
 {
   "name": "frontend-assignment",
   "version": "1.0.0",
-  "description": "This repo is a working copy of one screen from a production studio's work tracker: **All work**, a list of 50 jobs across 5 clients. Every item has the same visual weight, so the late and blocked work hides among the rest.",
-  "main": "app.js",
-  "directories": {
-    "doc": "docs"
-  },
+  "description": "Redesigned All work screen for a production studio's work tracker (50 jobs across 5 clients).",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "vite",

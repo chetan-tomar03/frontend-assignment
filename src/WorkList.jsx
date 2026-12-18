@@ -1,56 +1,113 @@
 import { useState } from "react";
+import { formatDate, PRIORITY_RANK, STATUS_LABEL } from "./Utils.js";
 
-const STATUS = {
-  todo: "To do",
-  in_progress: "In progress",
-  client_review: "Client review",
-  blocked: "Blocked",
-  done: "Done",
-};
+const PAGE_SIZE_GROUPED = 15;
+const PAGE_SIZE_FLAT = 30;
 
 function dueText(item, today) {
-  const date = new Date(item.due).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-  });
+  const date = formatDate(item.due);
   if (item.status === "done") return date;
   const days = (new Date(item.due) - new Date(today)) / 86400000;
-  if (days < 0)
-    return `${-days} ${days === -1 ? "day" : "days"} late · ${date}`;
+  if (days < 0) return `${-days} ${days === -1 ? "day" : "days"} late · ${date}`;
   if (days === 0) return "Due today";
   return `Due ${date}`;
 }
 
-export default function WorkList({ items, today, people, grouped }) {
-  const [limit, setLimit] = useState(30);
+function byDueThenPriority(a, b) {
+  return (
+    a.due.localeCompare(b.due) ||
+    PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority]
+  );
+}
 
-  if (items.length === 0)
-    return <p className="empty">No work here. Try another view or filter.</p>;
+function byDueDescThenPriority(a, b) {
+  return (
+    b.due.localeCompare(a.due) ||
+    PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority]
+  );
+}
 
-  const sorted = [...items].sort((a, b) => a.due.localeCompare(b.due));
-  const visible = sorted.slice(0, limit);
-  const nameOf = (initials) =>
-    people.find((p) => p.initials === initials)?.name ?? initials;
+export default function WorkList({
+  items,
+  today,
+  people,
+  grouped,
+  sortDesc = false,
+  isEmptyDataset = false,
+  hasActiveFilters = false,
+  onClearFilters,
+}) {
+  const initialLimit = grouped ? PAGE_SIZE_GROUPED : PAGE_SIZE_FLAT;
+  const [sectionLimits, setSectionLimits] = useState({});
+
+  if (isEmptyDataset) {
+    return (
+      <div className="empty">
+        <p className="empty-title">No work items yet.</p>
+        <p>When jobs are added to the tracker, late, blocked, and upcoming work will show up here.</p>
+        <a className="btn empty-action" href="./">
+          Load normal view
+        </a>
+      </div>
+    );
+  }
+
+  if (items.length === 0) {
+    return (
+      <div className="empty">
+        <p className="empty-title">No work matches this view or filter.</p>
+        <p>
+          {hasActiveFilters
+            ? "Clear your filters or switch to another summary card."
+            : "Try selecting another summary card above."}
+        </p>
+        {hasActiveFilters && onClearFilters && (
+          <button className="btn empty-action" type="button" onClick={onClearFilters}>
+            Clear filters
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  const sorter = sortDesc ? byDueDescThenPriority : byDueThenPriority;
+  const sorted = [...items].sort(sorter);
+  const personOf = (initials) => people.find((p) => p.initials === initials);
 
   const renderItem = (i) => {
     const late = i.status !== "done" && i.due < today;
+    const blocked = i.status === "blocked";
+    const important = i.priority === "urgent" || i.priority === "high";
+    const rowClass = late ? "late" : blocked ? "blocked" : "";
+    const statusClass = blocked
+      ? "tag warn"
+      : i.status === "client_review"
+        ? "tag client"
+        : "tag";
+
     return (
-      <li key={i.id} className={late ? "late" : ""}>
+      <li key={i.id} className={rowClass}>
         <strong>{i.title}</strong>
-        <span>
-          {i.client} · {i.brand} · {i.owners.map(nameOf).join(", ")}
+        <span className="meta">
+          {i.client} · {i.brand} · {i.type} ·{" "}
+          {i.owners
+            .map((initials) => {
+              const p = personOf(initials);
+              return p ? p.name : initials;
+            })
+            .join(", ")}
         </span>
         <div className="tags">
-          <b className={late ? "tag red" : "tag"}>{dueText(i, today)}</b>
-          <b className={i.status === "blocked" ? "tag solid" : "tag"}>
-            {STATUS[i.status]}
-          </b>
-          {(i.priority === "urgent" || i.priority === "high") && (
-            <b className={i.priority === "urgent" ? "tag red" : "tag"}>
+          <span className={late ? "tag red" : "tag"}>{dueText(i, today)}</span>
+          <span className={statusClass}>{STATUS_LABEL[i.status] ?? i.status}</span>
+          {important ? (
+            <span className={i.priority === "urgent" ? "tag red" : "tag"}>
               {i.priority}
-            </b>
+            </span>
+          ) : (
+            <span className="tag quiet">{i.priority}</span>
           )}
+          <code className="item-id">{i.id}</code>
         </div>
       </li>
     );
@@ -58,37 +115,49 @@ export default function WorkList({ items, today, people, grouped }) {
 
   const sections = grouped
     ? [
-        { title: "Overdue", test: (i) => i.due < today },
-        { title: "Due today", test: (i) => i.due === today },
-        { title: "Upcoming", test: (i) => i.due > today },
+        { key: "overdue", title: "Overdue", test: (i) => i.due < today },
+        { key: "today", title: "Due today", test: (i) => i.due === today },
+        { key: "upcoming", title: "Upcoming", test: (i) => i.due > today },
       ]
-    : [{ title: null, test: () => true }];
+    : [{ key: "all", title: null, test: () => true }];
 
   return (
     <>
       {sections.map((s) => {
-        const rows = visible.filter(s.test);
-        if (rows.length === 0) return null;
-        const total = sorted.filter(s.test).length;
+        const allRows = sorted.filter(s.test);
+        if (allRows.length === 0) return null;
+        const limit = sectionLimits[s.key] ?? initialLimit;
+        const visibleRows = allRows.slice(0, limit);
+        const remaining = allRows.length - visibleRows.length;
+
         return (
-          <section key={s.title ?? "all"}>
+          <section key={s.key}>
             {s.title && (
               <h2 className="group-title">
                 {s.title}
                 <small className={s.title === "Overdue" ? "danger" : ""}>
-                  {total}
+                  {allRows.length}
                 </small>
               </h2>
             )}
-            <ul className="list">{rows.map(renderItem)}</ul>
+            <ul className="list">{visibleRows.map(renderItem)}</ul>
+            {remaining > 0 && (
+              <button
+                className="btn more"
+                type="button"
+                onClick={() =>
+                  setSectionLimits((prev) => ({
+                    ...prev,
+                    [s.key]: limit + initialLimit,
+                  }))
+                }
+              >
+                Show more{s.title ? ` ${s.title.toLowerCase()}` : ""} ({remaining} left)
+              </button>
+            )}
           </section>
         );
       })}
-      {sorted.length > limit && (
-        <button className="theme-btn" onClick={() => setLimit(limit + 30)}>
-          Show more ({sorted.length - limit} left)
-        </button>
-      )}
     </>
   );
 }

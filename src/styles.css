@@ -411,3 +411,21 @@ h1 {
     transition: none !important;
   }
 }
+.group-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 400 26px var(--serif);
+  margin: 32px 0 6px;
+}
+.group-title small {
+  font: 500 15px var(--sans);
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  color: var(--ink-soft);
+}
+.group-title small.danger {
+  color: var(--overdue);
+  border-color: var(--overdue);
+}

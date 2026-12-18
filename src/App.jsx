@@ -66,6 +66,7 @@ export default function App() {
         today={today}
         people={team.people}
         key={selected + client + owner}
+        grouped={selected === "All open"}
       />
     </main>
   );

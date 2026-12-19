@@ -62,4 +62,4 @@ Use the **Data view** links at the bottom of the page, or pass a query string:
 
 ## AI tools note
 
-AI assistance (Gemini / Antigravity) was used to audit the implementation against the assignment brief, tighten accessibility and responsiveness (subpath-safe data loading, per-section pagination for 5x mode, status/priority/search filters, distinct empty states, and balanced mobile card layout), and draft this README. Review and customize this note with any other AI tools you used earlier in your commit history.
+AI assistance (Gemini / Antigravity) was used to audit the implementation against the assignment brief, tighten accessibility and responsiveness (subpath-safe data loading, per-section pagination for 5x mode, status/priority/search filters, distinct empty states, and balanced mobile card layout).

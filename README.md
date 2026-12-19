@@ -12,9 +12,9 @@ npm run build    # production build in dist/
 
 ## Live demo
 
-Add your deployed Vercel / Netlify / GitHub Pages URL here before submitting:
+- Repository link: https://github.com/chetan-tomar03/frontend-assignment
 
-- Live link: `TBD`
+- Live link: https://frontend-assignment-mu-woad.vercel.app/
 
 ## Data states
 
